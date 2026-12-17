@@ -34,7 +34,7 @@
   }
   .hidden { display:none !important; }
   button, input, select { font:inherit; color:inherit; }
-  button { border:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .12s ease, background-color .2s ease, opacity .2s ease; }
+  button { touch-action:manipulation; border:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .12s ease, background-color .2s ease, opacity .2s ease; }
   button:active { transform:scale(.97); }
   button:disabled { opacity:.45; cursor:default; transform:none; }
   :focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
@@ -180,6 +180,9 @@
   /* ---------- adjust / add log: trim a range on a timeline ---------- */
   #adj { position:fixed; inset:0; z-index:30; display:flex; align-items:flex-end; justify-content:center; background:rgba(10,11,13,.42); }
   #adj .card { padding-top:18px; }
+  /* finger-friendly: no text selection, no long-press menu, no double-tap zoom anywhere on the sheet */
+  #adj { touch-action:manipulation; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
+  #adj input { user-select:text; -webkit-user-select:text; }
   .ajhead { display:flex; align-items:center; gap:8px; margin:0 4px 14px; }
   .ajhead h3 { margin:0 auto 0 0 !important; }
   .ajhead .zoom button { width:34px; height:34px; border-radius:50%; background:var(--surface); border:1px solid var(--line); color:var(--ink); font-size:18px; line-height:1; }
@@ -2356,7 +2359,7 @@ const GLOG = (() => {
     server('history', [now - 2 * 864e5, now + 60000]).then(list => { if (ajOpen()) { AJ.ctx = list; ajRender(); } }).catch(() => {});
   }
   function closeAdjust() {
-    $('adj').classList.add('hidden'); clearInterval(ajTick); AJ.mode = null; AJ.drag = null; ajPtr.clear();
+    $('adj').classList.add('hidden'); clearInterval(ajTick); AJ.mode = null; AJ.drag = null; ajPtr.clear(); cancelAnimationFrame(ajRaf); ajTrack.classList.remove('drag');
   }
   function renderAjCats() {
     const box = $('ajCats'); box.innerHTML = '';
@@ -2483,33 +2486,38 @@ const GLOG = (() => {
   $('ajKeep').onclick = () => { AJ.keep = !AJ.keep; haptic(6); ajRender(); };
 
   // Dragging: the ends, the whole block, or the background; two fingers zoom.
+  // Touch events (not pointer events) with preventDefault, like the Today timeline: that's what
+  // reliably keeps iPhone Safari from scrolling, zooming or selecting text instead.
+  // Everything moves relative to where your finger landed, so nothing jumps when you touch it.
   const ajPtr = new Map();
-  let ajRaf = 0;
-  const ajPX = e => e.clientX - ajTrack.getBoundingClientRect().left;
-  ajTrack.addEventListener('pointerdown', e => {
+  let ajRaf = 0, ajTouchAt = 0;
+  const ajPX = cx => cx - ajTrack.getBoundingClientRect().left;
+  const ajNewDrag = (kind, x) => ({ kind, x0: x, x, t0: ajT(x), w0: AJ.w0, s0: AJ.start, e0: AJ.end, moved: false });
+  function ajDown(id, x) {
     if (!AJ.mode) return;
-    e.preventDefault();
-    try { ajTrack.setPointerCapture(e.pointerId); } catch (err) {}
-    ajPtr.set(e.pointerId, ajPX(e));
+    ajPtr.set(id, x);
     if (ajPtr.size === 2) {
       const [a, b] = [...ajPtr.values()];
       AJ.drag = { kind: 'pinch', d: Math.max(24, Math.abs(a - b)), span: AJ.span, at: ajT((a + b) / 2) };
+      cancelAnimationFrame(ajRaf); ajRender();
       return;
     }
     if (ajPtr.size > 2) return;
-    const x = ajPX(e), xs = ajX(AJ.start), xe = ajX(AJ.end), ds = Math.abs(x - xs), de = Math.abs(x - xe), HIT = 26;
+    const xs = ajX(AJ.start), xe = ajX(AJ.end), ds = Math.abs(x - xs), de = Math.abs(x - xe), HIT = 34;
     let kind = 'pan';
-    if (Math.min(ds, de) <= HIT) kind = de < ds || (de === ds && x > xe) ? 'end' : 'start';
+    if (ds <= HIT && de <= HIT && Math.abs(xe - xs) < HIT) kind = 'either';   // both ends under the finger: decided by which way you drag
+    else if (Math.min(ds, de) <= HIT) kind = de < ds ? 'end' : 'start';
     else if (x > xs && x < xe) kind = 'move';
-    AJ.drag = { kind, x0: x, x, t0: ajT(x), w0: AJ.w0, s0: AJ.start, e0: AJ.end };
+    AJ.drag = ajNewDrag(kind, x);
     if (kind !== 'pan') haptic(8);
     ajTrack.classList.add('drag');
-    if (kind !== 'pan') { cancelAnimationFrame(ajRaf); ajRaf = requestAnimationFrame(ajEdgeScroll); }
+    cancelAnimationFrame(ajRaf);
+    if (kind !== 'pan') ajRaf = requestAnimationFrame(ajEdgeScroll);
     ajRender();
-  });
-  ajTrack.addEventListener('pointermove', e => {
-    if (!ajPtr.has(e.pointerId) || !AJ.drag) return;
-    ajPtr.set(e.pointerId, ajPX(e));
+  }
+  function ajMove(id, x) {
+    if (!ajPtr.has(id) || !AJ.drag) return;
+    ajPtr.set(id, x);
     const d = AJ.drag;
     if (d.kind === 'pinch') {
       if (ajPtr.size < 2) return;
@@ -2517,28 +2525,54 @@ const GLOG = (() => {
       AJ.span = d.span * d.d / Math.max(24, Math.abs(a - b)); ajClampView();
       AJ.w0 = d.at - m / ajW() * AJ.span; ajClampView(); ajRender(); return;
     }
-    d.x = ajPX(e); ajApply();
-  });
-  const ajUp = e => {
-    if (!ajPtr.has(e.pointerId)) return;
-    ajPtr.delete(e.pointerId);
+    d.x = x;
+    if (!d.moved) {
+      if (Math.abs(x - d.x0) < 4) return;   // a little slack so a touch alone changes nothing
+      d.moved = true;
+      if (d.kind === 'either') d.kind = x < d.x0 ? 'start' : 'end';
+    }
+    ajApply();
+  }
+  function ajUpId(id) {
+    if (!ajPtr.has(id)) return;
+    ajPtr.delete(id);
     if (AJ.drag && AJ.drag.kind === 'pinch' && ajPtr.size === 1) {   // one finger left: keep scrolling with it
       const x = [...ajPtr.values()][0];
-      AJ.drag = { kind: 'pan', x0: x, x, t0: ajT(x), w0: AJ.w0, s0: AJ.start, e0: AJ.end }; return;
+      AJ.drag = Object.assign(ajNewDrag('pan', x), { moved: true }); return;
     }
     if (ajPtr.size) return;
     cancelAnimationFrame(ajRaf); ajTrack.classList.remove('drag');
     AJ.drag = null; ajRender();
-  };
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => ajTrack.addEventListener(ev, ajUp));
+  }
+  ajTrack.addEventListener('touchstart', e => {
+    e.preventDefault(); ajTouchAt = Date.now();
+    for (const t of e.changedTouches) ajDown(t.identifier, ajPX(t.clientX));
+  }, { passive: false });
+  ajTrack.addEventListener('touchmove', e => {
+    e.preventDefault();
+    for (const t of e.changedTouches) ajMove(t.identifier, ajPX(t.clientX));
+  }, { passive: false });
+  ['touchend', 'touchcancel'].forEach(ev => ajTrack.addEventListener(ev, e => {
+    e.preventDefault();
+    for (const t of e.changedTouches) ajUpId(t.identifier);
+  }, { passive: false }));
+  ajTrack.addEventListener('mousedown', e => {   // mouse / trackpad
+    if (e.button || Date.now() - ajTouchAt < 800) return;
+    e.preventDefault();
+    ajDown('m', ajPX(e.clientX));
+    const mv = ev => ajMove('m', ajPX(ev.clientX));
+    const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); ajUpId('m'); };
+    addEventListener('mousemove', mv); addEventListener('mouseup', up);
+  });
   function ajApply() {
     const d = AJ.drag; if (!d) return;
+    const dt = ajT(d.x) - d.t0;   // how far the finger has moved, in time (scrolling the track counts too)
     if (d.kind === 'pan') { AJ.w0 = d.w0 - (d.x - d.x0) / ajW() * AJ.span; ajClampView(); }
-    else if (d.kind === 'start') setAjStart(ajSnap(ajT(d.x)));
-    else if (d.kind === 'end') setAjEnd(ajSnap(ajT(d.x)));
+    else if (d.kind === 'start') setAjStart(ajSnap(d.s0 + dt));
+    else if (d.kind === 'end') setAjEnd(ajSnap(d.e0 + dt));
     else if (d.kind === 'move') {
       const len = d.e0 - d.s0, now = Date.now();
-      let s = d.s0 + (ajT(d.x) - d.t0);
+      let s = d.s0 + dt;
       const ms = ajMagnet(s), me = ajMagnet(s + len);   // stick whichever end is close to something
       s = ms != null ? ms : me != null ? me - len : ajSnap(s);
       s = Math.max(ajMinStart(), Math.min(now - len, s));
@@ -2546,22 +2580,31 @@ const GLOG = (() => {
     }
     ajRender();
   }
-  // Holding an end near the edge of the track scrolls it, so you can drag hours back in one go.
+  // Holding an end near the edge of the track scrolls it, so you can drag hours back in one go
+  // (only once you've dragged toward that edge, not just because you touched a handle sitting there).
   function ajEdgeScroll() {
     const d = AJ.drag;
     if (!d || d.kind === 'pan' || d.kind === 'pinch') return;
     const W = ajW(), z = 36;
-    const v = d.x < z ? -(z - d.x) / z : d.x > W - z ? (d.x - (W - z)) / z : 0;
+    let v = 0;
+    if (d.moved && d.kind !== 'either') {
+      if (d.x < z && d.x < d.x0 - 8) v = -(z - Math.max(0, d.x)) / z;
+      else if (d.x > W - z && d.x > d.x0 + 8) v = (Math.min(W, d.x) - (W - z)) / z;
+    }
     if (v) { AJ.w0 += v * AJ.span * .018; ajClampView(); ajApply(); }
     ajRaf = requestAnimationFrame(ajEdgeScroll);
   }
   ajTrack.addEventListener('wheel', e => {
     e.preventDefault();
-    if (e.ctrlKey) ajZoom(Math.exp(e.deltaY * .01), ajPX(e));
+    if (e.ctrlKey) ajZoom(Math.exp(e.deltaY * .01), ajPX(e.clientX));
     else { AJ.w0 += (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) / ajW() * AJ.span; ajClampView(); ajRender(); }
   }, { passive: false });
   addEventListener('resize', () => { if (ajOpen()) ajRender(); });
 
+  // iPhone pinch-zooms the whole page from inside the sheet unless its gesture events are cancelled
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => $('adj').addEventListener(ev, e => e.preventDefault()));
+  // touchmove on the rest of the sheet (outside the track): let it scroll the card, never the page behind
+  $('adj').addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
   $('ajCancel').onclick = closeAdjust;
   $('adj').addEventListener('click', e => { if (e.target === $('adj')) closeAdjust(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && ajOpen()) closeAdjust(); });
