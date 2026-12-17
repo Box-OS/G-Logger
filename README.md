@@ -20,11 +20,12 @@ It only touches your own Google account: it creates a calendar named **Log** (ch
 - **Hold to start and stop.** Pick a category on the arc-shaped picker, then hold the timer circle for 3 seconds. Starting floods the screen with the category's colour; stopping pulls it back into the circle like iron filings to a magnet.
 - **Focus screen** with the live timer and the category in large type. Minimise it into a floating bubble and tap to bring it back.
 - **Forgot to start?** Tap **+5** to move the start 5 minutes earlier.
+- **Adjust time**: from the focus screen (or tap **Started …** on the Log page), drag the session's start and end on a sideways timeline, like trimming a clip, or nudge either end by ±5. Pull the end back from Now if you forgot to stop and it stops at that time; leave it at Now and the timer keeps going from the new start. Ends snap to your other sessions so back-to-back logs line up.
 - **Stop confirmation**: a notification-style banner ("You logged 20m of Study") whose **Undo** removes that session, plus a **Continue** button that resumes it instead.
 
 **Your log**
 - **Google Calendar is the database.** Every session is a real, colour-coded event.
-- **Today timeline**: a zoomable vertical line of today's sessions.
+- **Today timeline**: a zoomable vertical line of today's sessions. **Add log** opens the same trimming timeline to log something you didn't time, or, with the end left at Now and **Keep it running** on, starts a timer from a time in the past.
 - **History**: per-day totals, tap to edit, swipe left to delete (with undo), or add an entry you forgot to time.
 
 **Stats**

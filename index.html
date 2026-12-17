@@ -177,6 +177,51 @@
   .sheet-actions .primary { flex:1; }
   #delEntry { color:var(--danger); }
 
+  /* ---------- adjust / add log: trim a range on a timeline ---------- */
+  #adj { position:fixed; inset:0; z-index:30; display:flex; align-items:flex-end; justify-content:center; background:rgba(10,11,13,.42); }
+  #adj .card { padding-top:18px; }
+  .ajhead { display:flex; align-items:center; gap:8px; margin:0 4px 14px; }
+  .ajhead h3 { margin:0 auto 0 0 !important; }
+  .ajhead .zoom button { width:34px; height:34px; border-radius:50%; background:var(--surface); border:1px solid var(--line); color:var(--ink); font-size:18px; line-height:1; }
+  #ajText { margin-bottom:14px; }
+  .ajread { display:grid; grid-template-columns:1fr auto 1fr; align-items:end; gap:8px; margin:0 6px 10px; }
+  .ajread span { display:block; font-size:12px; font-weight:600; color:var(--muted); letter-spacing:.02em; }
+  .ajread b { display:block; font-size:19px; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .ajread > div:last-child { text-align:right; }
+  #ajD { padding:4px 12px; border-radius:999px; background:color-mix(in srgb, var(--ink) 7%, transparent); font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; margin-bottom:2px; }
+  #ajTrack { position:relative; height:112px; border-radius:18px; background:var(--surface); border:1px solid var(--line); overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab; }
+  #ajTrack.drag { cursor:grabbing; }
+  #ajGrid, #ajGrid * { pointer-events:none; }
+  #ajGrid .tk { position:absolute; top:22px; width:1px; height:7px; background:color-mix(in srgb, var(--ink) 20%, transparent); }
+  #ajGrid .tk.major { height:12px; width:2px; margin-left:-.5px; background:color-mix(in srgb, var(--ink) 32%, transparent); }
+  #ajGrid .lb { position:absolute; top:4px; transform:translateX(-50%); font-size:11px; font-weight:600; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  #ajGrid .lb.day { color:var(--ink); font-weight:700; }
+  #ajGrid .cx { position:absolute; top:44px; height:48px; border-radius:9px; background:var(--cc); opacity:.26; }
+  #ajGrid .fut { position:absolute; top:0; bottom:0; right:0; background:repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 6%, transparent) 0 6px, transparent 6px 12px); }
+  #ajGrid .nw { position:absolute; top:18px; bottom:0; width:2px; margin-left:-1px; background:var(--ink); }
+  #ajGrid .nwl { position:absolute; bottom:4px; margin-left:5px; font-size:10px; font-weight:700; color:var(--ink); }
+  #ajSel { position:absolute; top:38px; height:60px; border-radius:12px; background:var(--cc); color:var(--on-cc); display:grid; place-items:center; overflow:hidden; font-size:13px; font-weight:700; white-space:nowrap; pointer-events:none; box-shadow:0 6px 18px color-mix(in srgb, var(--cc) 35%, transparent); }
+  #ajSel.live { -webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 26px), rgba(0,0,0,.45)); mask-image:linear-gradient(90deg, #000 calc(100% - 26px), rgba(0,0,0,.45)); }
+  .ajh { position:absolute; top:33px; width:18px; height:70px; margin-left:-9px; border-radius:9px; background:var(--surface); border:2.5px solid var(--cc); box-shadow:0 3px 10px rgba(10,11,13,.22); pointer-events:none; transition:transform .12s ease; }
+  .ajh::after { content:''; position:absolute; left:50%; top:50%; width:2px; height:22px; margin:-11px 0 0 -1px; border-radius:1px; background:var(--cc); }
+  .ajh.on { transform:scale(1.12); }
+  .ajctl { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  .nud { display:flex; align-items:center; gap:4px; padding:4px; border-radius:999px; background:var(--surface); border:1px solid var(--line); }
+  .nud span { flex:1; text-align:center; font-size:13px; font-weight:600; color:var(--muted); }
+  .nud button { width:46px; height:38px; border-radius:999px; background:color-mix(in srgb, var(--ink) 7%, transparent); font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .ajtip { margin:10px 6px 0; font-size:12.5px; line-height:1.4; color:var(--muted); }
+  #ajLive { width:100%; margin-top:10px; }
+  #ajKeepRow { margin:12px 0 0; padding:10px 14px; }
+  #ajErr { margin:8px 6px 0; font-size:13px; color:var(--danger); min-height:18px; }
+  .addlog { height:36px; margin-top:10px; padding:0 16px; font-size:14px; display:inline-flex; align-items:center; gap:6px; }
+  .addlog svg { width:15px; height:15px; }
+  #adjust #startedAt { min-width:132px; height:auto; padding:4px 6px; background:none; border:0; border-radius:8px; font-weight:400; color:var(--muted); text-decoration:underline dotted; text-underline-offset:4px; }
+  .fbot { display:flex; margin-top:18px; }
+  .fbot .fbtn { display:flex; gap:8px; padding:0 18px; }
+  .fbot .fbtn svg { width:17px; height:17px; }
+  :root[data-sport] #ajTrack, :root[data-sport] .nud, :root[data-sport] .nud button { border-radius:12px; }
+  :root[data-sport] .ajread b { font-family:var(--disp); font-weight:700; font-size:24px; letter-spacing:.01em; }
+
   /* ---------- settings ---------- */
   label { display:block; font-size:14px; font-weight:600; margin:6px 0 8px; }
   .hint { font-size:13px; color:var(--muted); margin:8px 4px 26px; }
@@ -493,7 +538,7 @@
     </button>
     <div id="adjust" class="hidden">
       <button id="later" aria-label="Move start 5 minutes later">−5</button>
-      <span id="startedAt"></span>
+      <button id="startedAt" aria-label="Adjust start and end time"></button>
       <button id="earlier" aria-label="Move start 5 minutes earlier">+5</button>
     </div>
     <button id="cancel" class="hidden">Discard this session</button>
@@ -512,6 +557,7 @@
         <div id="todayDate"></div>
         <div id="todayTotal">0m</div>
         <div class="tsub">logged today</div>
+        <button id="addLog" class="pillbtn soft addlog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add log</button>
       </div>
       <div id="tl"></div>
     </div>
@@ -600,6 +646,7 @@
       <div id="fmeta"></div>
       <div id="fhint">Hold the circle for 3 seconds to stop</div>
       <h2 id="fcat"></h2>
+      <div class="fbot"><button class="fbtn" id="fadj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>Adjust time</button></div>
     </div>
     <canvas id="filings"></canvas>
     <button id="fdial" class="dial" aria-label="Hold for 3 seconds to stop">
@@ -630,6 +677,41 @@
         <button class="pillbtn soft" id="sheetCancel">Cancel</button>
         <button class="pillbtn soft" id="delEntry">Delete</button>
         <button class="pillbtn primary" id="sheetSave">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== adjust / add log ===== -->
+  <div id="adj" class="hidden">
+    <div class="card" role="dialog" aria-modal="true" aria-labelledby="ajTitle">
+      <div class="ajhead">
+        <h3 id="ajTitle">Adjust time</h3>
+        <div class="zoom"><button id="ajOut" aria-label="Zoom out">−</button><button id="ajIn" aria-label="Zoom in">+</button></div>
+      </div>
+      <div id="ajNew">
+        <div class="chips" id="ajCats"></div>
+        <input id="ajText" class="field" placeholder="Details (optional)" autocomplete="off">
+      </div>
+      <div class="ajread">
+        <div><span>Start</span><b id="ajS"></b></div>
+        <div id="ajD"></div>
+        <div><span>End</span><b id="ajE"></b></div>
+      </div>
+      <div id="ajTrack"><div id="ajGrid"></div><div id="ajSel"></div><i class="ajh" id="ajHS"></i><i class="ajh" id="ajHE"></i></div>
+      <div class="ajctl">
+        <div class="nud"><button data-n="s" data-d="-5" aria-label="Start 5 minutes earlier">−5</button><span>Start</span><button data-n="s" data-d="5" aria-label="Start 5 minutes later">+5</button></div>
+        <div class="nud"><button data-n="e" data-d="-5" aria-label="End 5 minutes earlier">−5</button><span>End</span><button data-n="e" data-d="5" aria-label="End 5 minutes later">+5</button></div>
+      </div>
+      <p class="ajtip" id="ajTip"></p>
+      <button class="pillbtn soft hidden" id="ajLive">Still going: end at now</button>
+      <div class="setrow hidden" id="ajKeepRow">
+        <div><b>Keep it running</b><span>Start a timer from this start time</span></div>
+        <button id="ajKeep" class="switch" role="switch" aria-checked="false" aria-label="Keep it running"><i></i></button>
+      </div>
+      <div id="ajErr"></div>
+      <div class="sheet-actions">
+        <button class="pillbtn soft" id="ajCancel">Cancel</button>
+        <button class="pillbtn primary" id="ajSave">Save</button>
       </div>
     </div>
   </div>
@@ -849,13 +931,16 @@ const GLOG = (() => {
         setRunning(s); return s;
       });
     },
-    async stop() {   // sets the real end time and removes the ⏱ marker
+    async stop(endMs, startMs) {   // sets the real end time (now, or an earlier one you picked) and removes the ⏱ marker
       const s = await findRunning();
       if (!s) return null;
-      const end = Date.now();
-      await g('PATCH', evUrl(s.calId, s.id), { summary: label(s.cat, s.title), end: { dateTime: iso(Math.max(end, s.start + MIN)) }, extendedProperties: marks('done', s) })
+      const now = Date.now(), end = endMs ? Math.min(Number(endMs), now) : now;
+      const start = startMs ? Math.min(Number(startMs), end - MIN) : s.start;
+      const body = { summary: label(s.cat, s.title), end: { dateTime: iso(Math.max(end, start + MIN)) }, extendedProperties: marks('done', s) };
+      if (startMs) body.start = { dateTime: iso(start) };
+      await g('PATCH', evUrl(s.calId, s.id), body)
         .catch(e => { if (e.status !== 404 && e.status !== 410) throw e; });
-      store.set('glog-last', Object.assign({}, s, { end })); setRunning(null);
+      store.set('glog-last', Object.assign({}, s, { start, end })); setRunning(null);
       return null;
     },
     async discardLastStopped() {   // Undo: the session that was just saved never happened
@@ -1629,10 +1714,10 @@ const GLOG = (() => {
   $('earlier').onclick = () => nudge(NUDGE_MIN);
   $('later').onclick = () => nudge(-NUDGE_MIN);
 
-  function start(c) {
+  function start(c, title = '') {
     if (startSync) syncStart();
     lastStopped = null;
-    const prev = running, title = '', my = ++seq;
+    const prev = running, my = ++seq;
     const t0 = Date.now();
     running = { cat: c.name, color: c.color, title, start: t0 };
     selected = c.name;
@@ -2023,7 +2108,7 @@ const GLOG = (() => {
   $('fblob').onclick = releaseFromBlob;
   $('fplus').onclick = () => nudge(NUDGE_MIN);
   F.addEventListener('contextmenu', e => e.preventDefault());
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !F.classList.contains('hidden')) $('fmin').click(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !F.classList.contains('hidden') && $('adj').classList.contains('hidden')) $('fmin').click(); });
 
   // ---------- today timeline ----------
   // The line is a fixed length; zoom changes how much of the day it covers.
@@ -2214,6 +2299,319 @@ const GLOG = (() => {
     else { vStart += e.deltaY * vSpan / lineLen(); clampView(); redraw(); }
   }, { passive: false });
   addEventListener('resize', () => { if (view === 'timeline') redraw(); });
+
+
+  // ---------- adjust time / add a log ----------
+  // A sheet with a sideways timeline, like trimming a clip in a video editor: drag either end (or the
+  // whole block), drag the background to scroll, pinch or ctrl-scroll to zoom, or tap ±5 on each end.
+  // mode 'running': the timer that's running now. End left at Now = keep going with the new start;
+  //                 end pulled back = it should have stopped then.
+  // mode 'new':     log something you didn't time (or start a timer from a time in the past).
+  const AJ = { mode: null, start: 0, end: 0, live: false, keep: false, cat: null, w0: 0, span: 0, ctx: [], drag: null };
+  const AJ_MIN = 60e3, AJ_SPMIN = 20 * 60e3, AJ_SPMAX = 36 * HOUR, AJ_BACK = 14 * 864e5, AJ_EDGE = 30;
+  const ajTrack = $('ajTrack');
+  const ajW = () => ajTrack.clientWidth || 1;
+  const ajX = ms => (ms - AJ.w0) / AJ.span * ajW();
+  const ajT = x => AJ.w0 + x / ajW() * AJ.span;
+  const ajOpen = () => !$('adj').classList.contains('hidden');
+  let ajTick = 0;
+  function fmtWhen(ms) {
+    const d0 = dayStart(Date.now()), d = dayStart(ms);
+    if (d === d0) return fmtTime(ms);
+    if (d === dayStart(d0 - 1)) return 'Yest. ' + fmtTime(ms);
+    return new Date(ms).toLocaleDateString([], { weekday: 'short' }) + ' ' + fmtTime(ms);
+  }
+  // Everything else you've logged nearby, drawn faintly so you can line up with it.
+  function ajOthers() {
+    const seen = new Set(), out = [];
+    [...today, ...hist, ...AJ.ctx].forEach(e => { if (!seen.has(e.id) && !(running && e.id === running.id)) { seen.add(e.id); out.push(e); } });
+    if (running && AJ.mode === 'new') out.push({ id: '__live', color: running.color, start: running.start, end: Date.now() });
+    return out;
+  }
+  const ajColor = () => AJ.mode === 'running' ? (running ? running.color : 'GRAY') : ((catByName(AJ.cat) || {}).color || 'GRAY');
+
+  function openAdjust(mode) {
+    if (!S) return;
+    const now = Date.now();
+    if (mode === 'running' && !running) return;
+    AJ.mode = mode; AJ.drag = null; AJ.keep = false; AJ.ctx = [];
+    if (mode === 'running') {
+      AJ.start = running.start; AJ.end = now; AJ.live = true;
+    } else {
+      AJ.cat = catByName(selected) ? selected : S.cats[0].name;
+      AJ.end = now; AJ.live = true;
+      // Fill the gap since the last thing you logged, if that was recent; otherwise the last half hour.
+      const ends = ajOthers().map(e => e.end).filter(t => t <= now - 5 * 60e3 && t > now - 3 * HOUR);
+      AJ.start = ends.length ? Math.max(...ends) : now - 30 * 60e3;
+      $('ajText').value = '';
+      renderAjCats();
+    }
+    $('ajTitle').textContent = mode === 'running' ? 'Adjust ' + running.cat : 'Add log';
+    $('ajNew').classList.toggle('hidden', mode !== 'new');
+    $('ajErr').textContent = '';
+    $('adj').classList.remove('hidden');
+    ajFit(); ajRender();
+    clearInterval(ajTick); ajTick = setInterval(() => { if (!AJ.drag) ajRender(); }, 1000);
+    // what's around it, for context (History may not have loaded this far back)
+    server('history', [now - 2 * 864e5, now + 60000]).then(list => { if (ajOpen()) { AJ.ctx = list; ajRender(); } }).catch(() => {});
+  }
+  function closeAdjust() {
+    $('adj').classList.add('hidden'); clearInterval(ajTick); AJ.mode = null; AJ.drag = null; ajPtr.clear();
+  }
+  function renderAjCats() {
+    const box = $('ajCats'); box.innerHTML = '';
+    S.cats.forEach(c => {
+      const b = document.createElement('button'); b.className = 'chip' + (c.name === AJ.cat ? ' active' : ''); paint(b, c.color);
+      b.innerHTML = '<span class="dot"></span><span></span>'; b.lastChild.textContent = c.name;
+      b.onclick = () => { AJ.cat = c.name; $('ajErr').textContent = ''; renderAjCats(); ajRender(); haptic(6); };
+      box.appendChild(b);
+    });
+  }
+
+  // Show the range in the middle with some room either side.
+  function ajFit() {
+    const len = AJ.end - AJ.start;
+    AJ.span = Math.max(AJ_SPMIN, Math.min(AJ_SPMAX, len / .62));
+    AJ.w0 = AJ.start - (AJ.span - len) / 2;
+    ajClampView();
+  }
+  function ajClampView() {
+    const now = Date.now();
+    AJ.span = Math.max(AJ_SPMIN, Math.min(AJ_SPMAX, AJ.span));
+    AJ.w0 = Math.max(now - AJ_BACK, Math.min(now - AJ.span * .8, AJ.w0));   // a little of the future shows, no more
+  }
+  function ajZoom(f, atX) {
+    const x = atX == null ? ajW() / 2 : atX, at = ajT(x);
+    AJ.span *= f; AJ.span = Math.max(AJ_SPMIN, Math.min(AJ_SPMAX, AJ.span));
+    AJ.w0 = at - x / ajW() * AJ.span; ajClampView(); ajRender();
+  }
+  // Scroll just enough to bring a time into view.
+  function ajReveal(t) {
+    const W = ajW(), x = ajX(t);
+    if (x < AJ_EDGE) AJ.w0 = t - AJ_EDGE / W * AJ.span;
+    else if (x > W - AJ_EDGE) AJ.w0 = t - (W - AJ_EDGE) / W * AJ.span;
+    ajClampView();
+  }
+
+  // Clean times: whole minutes when zoomed in, 5 minutes when zoomed out. Ends also stick to the
+  // edges of your other sessions and to Now, so back-to-back logs line up exactly.
+  function ajMagnet(t) {
+    const pxPerMs = ajW() / AJ.span;
+    let best = null, bd = 10;
+    [Date.now(), ...ajOthers().flatMap(e => [e.start, e.end])].forEach(c => { const d = Math.abs(c - t) * pxPerMs; if (d < bd) { bd = d; best = c; } });
+    return best;
+  }
+  function ajSnap(t) {
+    const m = ajMagnet(t);
+    if (m != null) return m;
+    const step = (ajW() / AJ.span * 60e3 >= 4 ? 1 : 5) * 60e3;
+    return Math.round(t / step) * step;
+  }
+  const ajMinStart = () => AJ.mode === 'running' && AJ.live ? Date.now() - 24 * HOUR + 60e3 : Date.now() - AJ_BACK;
+  function setAjStart(t) { AJ.start = Math.max(ajMinStart(), Math.min(t, AJ.end - AJ_MIN)); }
+  function setAjEnd(t) {
+    const now = Date.now();
+    if (t >= now - 1000) { AJ.end = now; AJ.live = true; }   // back at Now: it's still going
+    else { AJ.end = Math.max(t, AJ.start + AJ_MIN); AJ.live = false; }
+  }
+
+  function ajRender() {
+    if (!AJ.mode) return;
+    const now = Date.now(), W = ajW();
+    if (AJ.live) AJ.end = now;
+    if (AJ.mode === 'running' && !running) { closeAdjust(); return; }   // stopped elsewhere
+    const pxPerMin = W / (AJ.span / 60e3), STEPS = [1, 5, 10, 15, 30, 60, 120, 180, 360, 720];
+    const tik = STEPS.find(m => m * pxPerMin >= 9) || 720, lab = STEPS.find(m => m * pxPerMin >= 58 && m % tik === 0) || 720;
+    const off = new Date(AJ.w0).getTimezoneOffset() * 60e3, step = tik * 60e3;
+    let h = '';
+    ajOthers().forEach(e => {
+      const a = ajX(e.start), b = ajX(e.end);
+      if (b < 0 || a > W) return;
+      h += `<b class="cx" style="left:${a.toFixed(1)}px;width:${Math.max(3, b - a).toFixed(1)}px;--cc:${hex(e.color)}"></b>`;
+    });
+    for (let t = Math.ceil((AJ.w0 + off) / step) * step - off; t <= AJ.w0 + AJ.span; t += step) {
+      const d = new Date(t), mins = d.getHours() * 60 + d.getMinutes(), x = ajX(t).toFixed(1);
+      h += `<i class="tk${mins % 60 ? '' : ' major'}" style="left:${x}px"></i>`;
+      if (mins % lab) continue;
+      const txt = !mins ? d.toLocaleDateString([], { weekday: 'short' }) : !(mins % 60) ? fmtHour(t) : fmtTime(t).replace(/\s?[AP]M$/i, '');
+      h += `<span class="lb${mins ? '' : ' day'}" style="left:${x}px">${txt}</span>`;
+    }
+    const nx = ajX(now);
+    if (nx < W) h += `<div class="fut" style="left:${Math.max(0, nx).toFixed(1)}px"></div>`;
+    if (nx >= 0 && nx <= W) h += `<i class="nw" style="left:${nx.toFixed(1)}px"></i><span class="nwl" style="left:${nx.toFixed(1)}px">${nx > W - 34 ? '' : 'Now'}</span>`;
+    $('ajGrid').innerHTML = h;
+    const xs = ajX(AJ.start), xe = ajX(AJ.end), sel = $('ajSel');
+    [sel, $('ajHS'), $('ajHE')].forEach(el => paint(el, ajColor()));
+    Object.assign(sel.style, { left: xs + 'px', width: Math.max(2, xe - xs) + 'px' });
+    sel.textContent = xe - xs > 54 ? fmtDur(AJ.end - AJ.start) : '';
+    sel.classList.toggle('live', AJ.live && AJ.mode === 'running');
+    $('ajHS').style.left = xs + 'px'; $('ajHE').style.left = xe + 'px';
+    $('ajHS').classList.toggle('on', !!AJ.drag && AJ.drag.kind === 'start');
+    $('ajHE').classList.toggle('on', !!AJ.drag && AJ.drag.kind === 'end');
+    $('ajS').textContent = fmtWhen(AJ.start);
+    $('ajE').textContent = AJ.live ? 'Now' : fmtWhen(AJ.end);
+    $('ajD').textContent = fmtDur(AJ.end - AJ.start);
+    // what Save will do
+    const save = $('ajSave'), canKeep = AJ.mode === 'new' && AJ.live && !running;
+    $('ajLive').classList.toggle('hidden', !(AJ.mode === 'running' && !AJ.live));
+    $('ajKeepRow').classList.toggle('hidden', !canKeep);
+    $('ajKeep').setAttribute('aria-checked', String(AJ.keep));
+    if (AJ.mode === 'running') {
+      save.textContent = AJ.live ? 'Save' : 'Stop at ' + fmtTime(AJ.end);
+      $('ajTip').textContent = AJ.live ? 'Drag the ends or the whole block. Pull the end back from Now if you forgot to stop.'
+        : `Stops the timer and logs ${fmtDur(AJ.end - AJ.start)}, ending ${fmtWhen(AJ.end)}.`;
+    } else {
+      save.textContent = canKeep && AJ.keep ? 'Start timer' : 'Add log';
+      $('ajTip').textContent = 'Drag the ends or the whole block. Drag the background to look further back.';
+    }
+    document.querySelectorAll('.nud button').forEach(b => {
+      const d = +b.dataset.d;
+      b.disabled = b.dataset.n === 's' ? (d < 0 ? AJ.start - 5 * 60e3 < ajMinStart() : AJ.end - AJ.start <= AJ_MIN)
+                                       : (d < 0 ? AJ.end - AJ.start <= AJ_MIN : AJ.live);
+    });
+  }
+
+  document.querySelectorAll('.nud button').forEach(b => b.onclick = () => {
+    const d = +b.dataset.d * 60e3;
+    if (b.dataset.n === 's') { setAjStart(AJ.start + d); ajReveal(AJ.start); }
+    else { setAjEnd(Math.min(Date.now(), AJ.end + d)); ajReveal(AJ.end); }
+    haptic(6); ajRender();
+  });
+  $('ajIn').onclick = () => ajZoom(1 / 1.6);
+  $('ajOut').onclick = () => ajZoom(1.6);
+  $('ajLive').onclick = () => { setAjEnd(Date.now()); ajReveal(AJ.end); haptic(8); ajRender(); };
+  $('ajKeep').onclick = () => { AJ.keep = !AJ.keep; haptic(6); ajRender(); };
+
+  // Dragging: the ends, the whole block, or the background; two fingers zoom.
+  const ajPtr = new Map();
+  let ajRaf = 0;
+  const ajPX = e => e.clientX - ajTrack.getBoundingClientRect().left;
+  ajTrack.addEventListener('pointerdown', e => {
+    if (!AJ.mode) return;
+    e.preventDefault();
+    try { ajTrack.setPointerCapture(e.pointerId); } catch (err) {}
+    ajPtr.set(e.pointerId, ajPX(e));
+    if (ajPtr.size === 2) {
+      const [a, b] = [...ajPtr.values()];
+      AJ.drag = { kind: 'pinch', d: Math.max(24, Math.abs(a - b)), span: AJ.span, at: ajT((a + b) / 2) };
+      return;
+    }
+    if (ajPtr.size > 2) return;
+    const x = ajPX(e), xs = ajX(AJ.start), xe = ajX(AJ.end), ds = Math.abs(x - xs), de = Math.abs(x - xe), HIT = 26;
+    let kind = 'pan';
+    if (Math.min(ds, de) <= HIT) kind = de < ds || (de === ds && x > xe) ? 'end' : 'start';
+    else if (x > xs && x < xe) kind = 'move';
+    AJ.drag = { kind, x0: x, x, t0: ajT(x), w0: AJ.w0, s0: AJ.start, e0: AJ.end };
+    if (kind !== 'pan') haptic(8);
+    ajTrack.classList.add('drag');
+    if (kind !== 'pan') { cancelAnimationFrame(ajRaf); ajRaf = requestAnimationFrame(ajEdgeScroll); }
+    ajRender();
+  });
+  ajTrack.addEventListener('pointermove', e => {
+    if (!ajPtr.has(e.pointerId) || !AJ.drag) return;
+    ajPtr.set(e.pointerId, ajPX(e));
+    const d = AJ.drag;
+    if (d.kind === 'pinch') {
+      if (ajPtr.size < 2) return;
+      const [a, b] = [...ajPtr.values()], m = (a + b) / 2;
+      AJ.span = d.span * d.d / Math.max(24, Math.abs(a - b)); ajClampView();
+      AJ.w0 = d.at - m / ajW() * AJ.span; ajClampView(); ajRender(); return;
+    }
+    d.x = ajPX(e); ajApply();
+  });
+  const ajUp = e => {
+    if (!ajPtr.has(e.pointerId)) return;
+    ajPtr.delete(e.pointerId);
+    if (AJ.drag && AJ.drag.kind === 'pinch' && ajPtr.size === 1) {   // one finger left: keep scrolling with it
+      const x = [...ajPtr.values()][0];
+      AJ.drag = { kind: 'pan', x0: x, x, t0: ajT(x), w0: AJ.w0, s0: AJ.start, e0: AJ.end }; return;
+    }
+    if (ajPtr.size) return;
+    cancelAnimationFrame(ajRaf); ajTrack.classList.remove('drag');
+    AJ.drag = null; ajRender();
+  };
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => ajTrack.addEventListener(ev, ajUp));
+  function ajApply() {
+    const d = AJ.drag; if (!d) return;
+    if (d.kind === 'pan') { AJ.w0 = d.w0 - (d.x - d.x0) / ajW() * AJ.span; ajClampView(); }
+    else if (d.kind === 'start') setAjStart(ajSnap(ajT(d.x)));
+    else if (d.kind === 'end') setAjEnd(ajSnap(ajT(d.x)));
+    else if (d.kind === 'move') {
+      const len = d.e0 - d.s0, now = Date.now();
+      let s = d.s0 + (ajT(d.x) - d.t0);
+      const ms = ajMagnet(s), me = ajMagnet(s + len);   // stick whichever end is close to something
+      s = ms != null ? ms : me != null ? me - len : ajSnap(s);
+      s = Math.max(ajMinStart(), Math.min(now - len, s));
+      AJ.start = s; AJ.end = s + len; AJ.live = AJ.end >= now - 1000;
+    }
+    ajRender();
+  }
+  // Holding an end near the edge of the track scrolls it, so you can drag hours back in one go.
+  function ajEdgeScroll() {
+    const d = AJ.drag;
+    if (!d || d.kind === 'pan' || d.kind === 'pinch') return;
+    const W = ajW(), z = 36;
+    const v = d.x < z ? -(z - d.x) / z : d.x > W - z ? (d.x - (W - z)) / z : 0;
+    if (v) { AJ.w0 += v * AJ.span * .018; ajClampView(); ajApply(); }
+    ajRaf = requestAnimationFrame(ajEdgeScroll);
+  }
+  ajTrack.addEventListener('wheel', e => {
+    e.preventDefault();
+    if (e.ctrlKey) ajZoom(Math.exp(e.deltaY * .01), ajPX(e));
+    else { AJ.w0 += (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) / ajW() * AJ.span; ajClampView(); ajRender(); }
+  }, { passive: false });
+  addEventListener('resize', () => { if (ajOpen()) ajRender(); });
+
+  $('ajCancel').onclick = closeAdjust;
+  $('adj').addEventListener('click', e => { if (e.target === $('adj')) closeAdjust(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && ajOpen()) closeAdjust(); });
+
+  // Stop the running timer at a time you picked (rather than now).
+  function stopAt(st, en) {
+    clearTimeout(startSync); startSync = 0;
+    const prev = running, my = ++seq;
+    running = null;
+    lastStopped = Object.assign({}, prev, { start: st, end: en });
+    renderTimer();
+    notify(lastStopped, en - st, 250);
+    server('stop', [en, st]).then(() => { loadToday(); if (view === 'history') loadHistory(); })
+      .catch(e => { if (my === seq) { running = prev; lastStopped = null; renderTimer(); } say("Couldn't save: " + e.message); });
+  }
+
+  $('ajSave').onclick = () => {
+    const { start: st, end: en, live } = AJ;
+    if (AJ.mode === 'running') {
+      if (!running) return closeAdjust();
+      closeAdjust(); haptic(12);
+      if (live) {   // still going, from the new start
+        if (Math.abs(running.start - st) < 1000) return;
+        clearTimeout(startSync);
+        running.start = st; renderTimer(); syncStart();
+      } else stopAt(st, en);
+      return;
+    }
+    const c = catByName(AJ.cat);
+    if (!c) { $('ajErr').textContent = 'Pick a category.'; return; }
+    const title = $('ajText').value.trim();
+    if (live && AJ.keep && !running) {   // you were already doing it: start the timer from back then
+      if (st < Date.now() - 24 * HOUR) { $('ajErr').textContent = 'A running timer can start at most 24 hours ago.'; return; }
+      closeAdjust(); haptic(22);
+      start(c, title);
+      running.start = st;   // start() sends this start once Google has the event
+      centerSelectedCat(false); renderTimer();
+      return;
+    }
+    const entry = { cat: c.name, title, start: st, end: live ? Date.now() : en };
+    const btn = $('ajSave'); btn.disabled = true; btn.textContent = 'Saving…';
+    server('saveEntry', [entry])
+      .then(() => { closeAdjust(); haptic(12); say(`Logged ${fmtDur(entry.end - entry.start)} of ${c.name}`); loadToday(); if (view === 'history') loadHistory(); })
+      .catch(e => { $('ajErr').textContent = "Couldn't save: " + e.message; })
+      .finally(() => { btn.disabled = false; ajRender(); });
+  };
+
+  $('addLog').onclick = () => openAdjust('new');
+  $('fadj').onclick = () => openAdjust('running');
+  $('startedAt').onclick = () => openAdjust('running');
 
 
   // ---------- stats ----------
